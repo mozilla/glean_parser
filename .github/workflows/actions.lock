@@ -14,7 +14,7 @@ workflows:
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
-        - 'actions/setup-java@v6.1.0'
+        - 'actions/setup-java@v6.3.0'
         - 'astral-sh/setup-uv@v10.4.0'
         - 'dtolnay/rust-toolchain@v1'
         - 'ruby/setup-ruby@v1.343.0'
@@ -34,9 +34,9 @@ dependencies:
         commit: 'sha1-d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
         owner_id: 44036562
         repo_id: 192624594
-    'actions/setup-java@v6.1.0':
-        ref: 'v6.1.0'
-        commit: 'sha1-b843ebf9b913146b38da2eaa7aeddf76074ae1ad'
+    'actions/setup-java@v6.3.0':
+        ref: 'v6.3.0'
+        commit: 'sha1-d1374f8ac74474200d16ef8ecee22c7ae7a51880'
         owner_id: 44036562
         repo_id: 196057608
     'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f':
