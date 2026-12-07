@@ -64,7 +64,7 @@ jobs:
           uv sync --resolution lowest-direct
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1.343.0
+        uses: ruby/setup-ruby@v1.348.0
         with:
           ruby-version: '3.4'
 
