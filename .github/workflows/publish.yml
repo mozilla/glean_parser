@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   sbom:
-    uses: mozilla/ssdlc-actions/.github/workflows/ssdlc-sbom.yml@511b5b2a48f5b24bc31315c6042c275362746be8
+    uses: mozilla/ssdlc-actions/.github/workflows/ssdlc-sbom.yml@474fe947e3c14267272d449c41190d6d515c0aff
     with:
       sbom_name: ${{ github.event.release.tag_name || github.sha }}
     permissions:
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.10"
 
