@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 22.1.2
+
 - BUGFIX: The `UNKNOWN_PING_REFERENCED` and `NAME_TOO_SIMILAR` lints no longer skip a metric when another category has a metric with the same name, and `glinter` and `translate` no longer fail with an `AttributeError` when `flows.yaml` files are passed together with pings.
 - BUGFIX: Validating an `object` metric no longer rewrites its `structure` in place. A `structure` containing `oneOf` can now be reused through YAML anchors and aliases, between metrics or inside one structure, without failing with "Found additional fields: subtypes"
 
