@@ -150,11 +150,9 @@ $ git rebase upstream/main
   $ git push upstream main
   ```
 
-- Wait for [continuous integration to
-  pass](https://circleci.com/gh/mozilla/glean_parser/tree/main) on main.
+- Wait for [continuous integration to pass](https://github.com/mozilla/glean_parser/actions/workflows/test.yml?query=branch%3Amain) on main.
 
-- Make the release on GitHub using [this
-  link](https://github.com/mozilla/glean_parser/releases/new)
+- Make the release on GitHub using [this link](https://github.com/mozilla/glean_parser/releases/new)
 
 - Both the tag and the release title should be in the form `vX.Y.Z`.
 
