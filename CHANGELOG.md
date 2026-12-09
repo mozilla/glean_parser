@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 23.0.0
+
 - BREAKING CHANGE: Combine category & name into a single identifier in generated code ([#864](https://github.com/mozilla/glean_parser/pull/864))
 
 ## 22.1.2
