@@ -351,8 +351,7 @@ internal object {{ category_name|Camelize }} {
             {% if obj.type == "labeled_custom_distribution" %}
             CustomDistributionLabeledMetricData(
                 cmd = CommonMetricData(
-                    category = {{ obj.category|kotlin }},
-                    name = {{ obj.name|kotlin }},
+                    identifier = {{ obj.identifier|kotlin }},
                     disabled = {{ obj.is_disabled()|kotlin }},
                     lifetime = {{ obj.lifetime|kotlin }},
                     sendInPings = {{ obj.send_in_pings|kotlin }}
@@ -364,8 +363,7 @@ internal object {{ category_name|Camelize }} {
             {% elif obj.type == "labeled_memory_distribution" %}
             MemoryDistributionLabeledMetricData(
                 cmd = CommonMetricData(
-                    category = {{ obj.category|kotlin }},
-                    name = {{ obj.name|kotlin }},
+                    identifier = {{ obj.identifier|kotlin }},
                     disabled = {{ obj.is_disabled()|kotlin }},
                     lifetime = {{ obj.lifetime|kotlin }},
                     sendInPings = {{ obj.send_in_pings|kotlin }}
@@ -377,8 +375,7 @@ internal object {{ category_name|Camelize }} {
             {% elif obj.type == "labeled_timing_distribution" %}
             TimingDistributionLabeledMetricData(
                 cmd = CommonMetricData(
-                    category = {{ obj.category|kotlin }},
-                    name = {{ obj.name|kotlin }},
+                    identifier = {{ obj.identifier|kotlin }},
                     disabled = {{ obj.is_disabled()|kotlin }},
                     lifetime = {{ obj.lifetime|kotlin }},
                     sendInPings = {{ obj.send_in_pings|kotlin }}
@@ -390,8 +387,7 @@ internal object {{ category_name|Camelize }} {
             {% elif obj.labeled %}
             CommonLabeledMetricData(
                 cmd = CommonMetricData(
-                    category = {{ obj.category|kotlin }},
-                    name = {{ obj.name|kotlin }},
+                    identifier = {{ obj.identifier|kotlin }},
                     disabled = {{ obj.is_disabled()|kotlin }},
                     lifetime = {{ obj.lifetime|kotlin }},
                     sendInPings = {{ obj.send_in_pings|kotlin }}

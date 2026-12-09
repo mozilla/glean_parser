@@ -243,8 +243,7 @@ extension {{ namespace }} {
             {% if obj.type == "labeled_custom_distribution" %}
             .customDistribution(
                 cmd: CommonMetricData(
-                    category: {{ obj.category|swift }},
-                    name: {{ obj.name|swift }},
+                    identifier: {{ obj.identifier|swift }},
                     sendInPings: {{ obj.send_in_pings|swift }},
                     lifetime: {{ obj.lifetime|swift }},
                     disabled: {{ obj.is_disabled()|swift }},
@@ -256,8 +255,7 @@ extension {{ namespace }} {
             {% elif obj.type == "labeled_memory_distribution" %}
             .memoryDistribution(
                 cmd: CommonMetricData(
-                    category: {{ obj.category|swift }},
-                    name: {{ obj.name|swift }},
+                    identifier: {{ obj.identifier|swift }},
                     sendInPings: {{ obj.send_in_pings|swift }},
                     lifetime: {{ obj.lifetime|swift }},
                     disabled: {{ obj.is_disabled()|swift }},
@@ -273,8 +271,7 @@ extension {{ namespace }} {
             {% elif obj.type == "labeled_timing_distribution" %}
             .timingDistribution(
                 cmd: CommonMetricData(
-                    category: {{ obj.category|swift }},
-                    name: {{ obj.name|swift }},
+                    identifier: {{ obj.identifier|swift }},
                     sendInPings: {{ obj.send_in_pings|swift }},
                     lifetime: {{ obj.lifetime|swift }},
                     disabled: {{ obj.is_disabled()|swift }},
@@ -290,8 +287,7 @@ extension {{ namespace }} {
             {% elif obj.labeled %}
             .common(
                 cmd: CommonMetricData(
-                    category: {{ obj.category|swift }},
-                    name: {{ obj.name|swift }},
+                    identifier: {{ obj.identifier|swift }},
                     sendInPings: {{ obj.send_in_pings|swift }},
                     lifetime: {{ obj.lifetime|swift }},
                     disabled: {{ obj.is_disabled()|swift }},

@@ -112,6 +112,7 @@ def test_parser_all_metrics(tmp_path):
     with (tmp_path / "Metrics.swift").open("r", encoding="utf-8") as fd:
         content = fd.read()
         assert "inSession: true" in content
+        assert "category: " not in content
 
     run_linters(tmp_path.glob("*.swift"))
 
