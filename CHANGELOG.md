@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 23.0.1
+
+- BUGFIX: Fix (Kotlin/Swift) code generation for labeled metrics ([#913](https://github.com/mozilla/glean_parser/pull/913))
+
 ## 23.0.0
 
 - BREAKING CHANGE: Combine category & name into a single identifier in generated code ([#864](https://github.com/mozilla/glean_parser/pull/864))
