@@ -321,6 +321,7 @@ def test_in_session_output(tmp_path):
         content = fd.read()
 
         assert "in_session: true" in content
+        assert "category:" not in content
 
 
 def test_dual_labeled_counter_metric(tmp_path):
