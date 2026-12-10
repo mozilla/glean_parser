@@ -58,4 +58,4 @@ def test_parser(tmp_path):
 
         assert "True if the user has set Firefox as the default browser." in content
         assert "جمع 搜集" in content
-        assert 'category: "telemetry"' in content
+        assert "category:" not in content
