@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 23.0.2
+
+- BUGFIX: Fix rust-sym code generation with new `identifier` parameter ([#914](https://github.com/mozilla/glean_parser/pull/914))
+
 ## 23.0.1
 
 - BUGFIX: Fix (Kotlin/Swift) code generation for labeled metrics ([#913](https://github.com/mozilla/glean_parser/pull/913))
