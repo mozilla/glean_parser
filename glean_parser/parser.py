@@ -19,7 +19,6 @@ from jsonschema.exceptions import ValidationError  # type: ignore
 from .flows import Flow, flows_in
 from .metrics import Metric, ObjectTree
 from .pings import Ping, RESERVED_PING_NAMES
-from .purposes import Purpose, purposes_in
 from .tags import Tag
 from . import util
 from .util import DictWrapper
@@ -32,7 +31,6 @@ METRICS_ID = "moz://mozilla.org/schemas/glean/metrics/2-0-0"
 PINGS_ID = "moz://mozilla.org/schemas/glean/pings/2-0-0"
 TAGS_ID = "moz://mozilla.org/schemas/glean/tags/1-0-0"
 FLOWS_ID = "moz://mozilla.org/schemas/glean/flows/1-0-0"
-PURPOSES_ID = "moz://mozilla.org/schemas/glean/purposes/1-0-0"
 
 
 def _update_validator(validator):
@@ -60,8 +58,7 @@ def _load_file(
     filepath: Path, parser_config: Dict[str, Any]
 ) -> Generator[str, None, Tuple[Dict[str, util.JSONType], Optional[str]]]:
     """
-    Load a metrics.yaml, pings.yaml, tags.yaml, flows.yaml, or purposes.yaml
-    format file.
+    Load a metrics.yaml, pings.yaml, tags.yaml, or flows.yaml format file.
 
     If the `filepath` does not exist, raises `FileNotFoundError`, unless
     `parser_config["allow_missing_files"]` is `True`.
@@ -97,7 +94,7 @@ def _load_file(
     except IndexError:
         filetype = None
 
-    if filetype not in ("metrics", "pings", "tags", "flows", "purposes"):
+    if filetype not in ("metrics", "pings", "tags", "flows"):
         filetype = None
 
     if not parser_config.get("skip_schema_validation", False):
@@ -486,118 +483,6 @@ def _instantiate_flows(
             sources[("flow", flow_key)] = filepath
 
 
-def _instantiate_purposes(
-    all_objects: ObjectTree,
-    sources: Dict[Any, Path],
-    content: Dict[str, util.JSONType],
-    filepath: Path,
-    config: Dict[str, Any],
-) -> Generator[str, None, None]:
-    """
-    Load a list of purposes.yaml files, convert the JSON information into
-    Purpose objects.
-    """
-    duplicate_purpose = getattr(content, "duplicate", None)
-    if duplicate_purpose:
-        yield util.format_error(
-            filepath,
-            "",
-            f"Duplicate purpose named '{duplicate_purpose}'.",
-        )
-
-    for purpose_key, purpose_val in sorted(content.items()):
-        if purpose_key.startswith("$"):
-            continue
-        if not isinstance(purpose_val, dict):
-            raise TypeError(f"Invalid content for purpose {purpose_key}")
-        purpose_val["name"] = purpose_key
-        try:
-            purpose_obj = Purpose(
-                defined_in=getattr(purpose_val, "defined_in", None),
-                _validated=True,
-                **purpose_val,
-            )
-        except Exception as e:
-            yield util.format_error(filepath, f"On purpose '{purpose_key}'", str(e))
-            continue
-
-        if isinstance(filepath, Path) and purpose_obj.defined_in is not None:
-            purpose_obj.defined_in["filepath"] = str(filepath)
-
-        # Purpose names share no namespace with pings or tags, so key their
-        # sources separately.
-        already_seen = sources.get(("purpose", purpose_key))
-        if already_seen is not None:
-            yield util.format_error(
-                filepath,
-                "",
-                f"Duplicate purpose name '{purpose_key}' already defined in "
-                f"'{already_seen}'",
-            )
-        else:
-            all_objects.setdefault("purposes", {})[purpose_key] = purpose_obj
-            sources[("purpose", purpose_key)] = filepath
-
-
-def _resolve_ping_purposes(all_objects: ObjectTree) -> Generator[str, None, None]:
-    """
-    Check the purposes against each other and the purpose every ping names
-    against them, then set whether each of those pings follows collection
-    enabled, as its purpose decides.
-
-    A ping naming no purpose is left alone: it belongs to the default purpose
-    and already follows collection enabled, unless it uses the deprecated
-    `follows_collection_enabled`.
-    """
-    stored = all_objects.get("purposes", {})
-
-    # A metric category named `purposes` shares the key purposes are stored
-    # under.
-    if any(isinstance(obj, Purpose) for obj in stored.values()) and any(
-        isinstance(obj, Metric) for obj in stored.values()
-    ):
-        yield util.format_error(
-            "",
-            "",
-            "A metrics category named 'purposes' can't be used together with "
-            "purposes.yaml.",
-        )
-        return
-
-    purposes = purposes_in(all_objects)
-
-    if purposes:
-        defaults = sorted(name for name, p in purposes.items() if p.default)
-        if len(defaults) != 1:
-            found = f": {', '.join(defaults)}" if defaults else ""
-            yield util.format_error(
-                "",
-                "",
-                "Exactly one purpose must set `default: true`, "
-                f"found {len(defaults)}{found}.",
-            )
-
-    for ping_name, ping in sorted(all_objects.get("pings", {}).items()):
-        if not isinstance(ping, Ping) or ping.collection_purpose is None:
-            continue
-        filepath = (ping.defined_in or {}).get("filepath", "")
-        purpose = purposes.get(ping.collection_purpose)
-        if purpose is None:
-            if purposes:
-                msg = (
-                    f"Unknown purpose '{ping.collection_purpose}'. "
-                    f"Known purposes: {', '.join(sorted(purposes))}."
-                )
-            else:
-                msg = (
-                    f"Names the purpose '{ping.collection_purpose}', but no purposes.yaml "
-                    "file was given."
-                )
-            yield util.format_error(filepath, f"On instance '{ping_name}'", msg)
-            continue
-        ping.set_follows_collection_enabled(purpose.follows_collection_enabled)
-
-
 def _resolve_flow_events(all_objects: ObjectTree) -> Generator[str, None, None]:
     """
     Check every event the flows name against the metrics that were parsed.
@@ -672,9 +557,9 @@ def parse_objects(
     filepaths: Iterable[Path], config: Optional[Dict[str, Any]] = None
 ) -> Generator[str, None, ObjectTree]:
     """
-    Parse one or more metrics.yaml, pings.yaml, tags.yaml, flows.yaml, and/or
-    purposes.yaml files, returning a tree of `metrics.Metric`, `pings.Ping`,
-    `tags.Tag`, `flows.Flow`, and `purposes.Purpose` instances.
+    Parse one or more metrics.yaml, pings.yaml, tags.yaml, and/or flows.yaml
+    files, returning a tree of `metrics.Metric`, `pings.Ping`, `tags.Tag`, and
+    `flows.Flow` instances.
 
     The result is a generator over any errors.  If there are no errors, the
     actual metrics can be obtained from `result.value`.  For example::
@@ -686,9 +571,9 @@ def parse_objects(
 
     The result value is a dictionary of category names to categories, where
     each category is a dictionary from metric name to `metrics.Metric`
-    instances.  There are also the special categories `pings`, `tags`,
-    `flows`, and `purposes` containing all of the `pings.Ping`, `tags.Tag`,
-    `flows.Flow`, and `purposes.Purpose` instances, respectively.
+    instances.  There are also the special categories `pings`, `tags`, and
+    `flows` containing all of the `pings.Ping`, `tags.Tag`, and `flows.Flow`
+    instances, respectively.
 
     :param filepaths: list of Path objects to metrics.yaml, pings.yaml, and/or
         tags.yaml files
@@ -733,13 +618,8 @@ def parse_objects(
             yield from _instantiate_flows(
                 all_objects, sources, content, filepath, config
             )
-        elif filetype == "purposes":
-            yield from _instantiate_purposes(
-                all_objects, sources, content, filepath, config
-            )
 
     yield from _resolve_flow_events(all_objects)
-    yield from _resolve_ping_purposes(all_objects)
 
     if config.get("interesting"):
         # We're configured to disable probes not included in the interesting list.
@@ -766,11 +646,7 @@ def parse_objects(
                     interesting_metrics_dict[category_key][metric_key] = metric_val
 
         for category_key, category_val in all_objects.items():
-            if (
-                category_key == "tags"
-                or flows_in({category_key: category_val})
-                or purposes_in({category_key: category_val})
-            ):
+            if category_key == "tags" or flows_in({category_key: category_val}):
                 continue
 
             for metric_key, metric_val in sorted(category_val.items()):

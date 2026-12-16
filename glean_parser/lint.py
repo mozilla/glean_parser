@@ -24,7 +24,6 @@ from . import flows
 from . import metrics
 from . import parser
 from . import pings
-from . import purposes
 from . import tags
 from . import util
 
@@ -384,16 +383,6 @@ def check_ohttp_and_info(
         yield ("OHTTP requires `metadata.include_info_sections: false`.")
 
 
-def check_follows_collection_enabled(
-    ping: pings.Ping, parser_config: Dict[str, Any]
-) -> LintGenerator:
-    if "follows_collection_enabled" in ping.metadata:
-        yield (
-            "`metadata.follows_collection_enabled` is deprecated. "
-            "Name a `metadata.collection_purpose` defined in a purposes.yaml file instead."
-        )
-
-
 def check_unknown_ping(
     check_name: str,
     check_type: CheckType,
@@ -507,10 +496,6 @@ PING_CHECKS: Dict[
     "TAGS_REQUIRED": (check_tags_required, CheckType.error),
     "REDUNDANT_PING": (check_redundant_ping, CheckType.error),
     "NO_INFO_FOR_OHTTP": (check_ohttp_and_info, CheckType.error),
-    "FOLLOWS_COLLECTION_ENABLED_DEPRECATED": (
-        check_follows_collection_enabled,
-        CheckType.warning,
-    ),
 }
 
 
@@ -603,9 +588,7 @@ def _lint_item_tags(
 
 
 def _lint_pings(
-    category: Dict[
-        str, Union[metrics.Metric, pings.Ping, tags.Tag, flows.Flow, purposes.Purpose]
-    ],
+    category: Dict[str, Union[metrics.Metric, pings.Ping, tags.Tag, flows.Flow]],
     parser_config: Dict[str, Any],
     valid_tag_names: List[str],
 ) -> List[GlinterNit]:
@@ -655,11 +638,7 @@ def _lint_flows(
 
 def _lint_all_objects(
     objects: Dict[
-        str,
-        Dict[
-            str,
-            Union[metrics.Metric, pings.Ping, tags.Tag, flows.Flow, purposes.Purpose],
-        ],
+        str, Dict[str, Union[metrics.Metric, pings.Ping, tags.Tag, flows.Flow]]
     ],
     parser_config: Dict[str, Any],
 ) -> List[GlinterNit]:
@@ -741,9 +720,6 @@ def lint_metrics(
         category_flows = flows.flows_in({category_name: category})
         if category_flows:
             nits.extend(_lint_flows(category_flows, parser_config))
-            continue
-
-        if purposes.purposes_in({category_name: category}):
             continue
 
         # The information for whether there's duplicate metrics found within the

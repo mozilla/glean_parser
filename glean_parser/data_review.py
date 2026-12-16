@@ -15,7 +15,6 @@ import re
 
 from . import flows
 from . import parser
-from . import purposes
 from . import util
 
 
@@ -51,8 +50,6 @@ def generate(
     filtered_metrics = list()
     for category_key, metrics in all_objects.value.items():
         if flows.flows_in({category_key: metrics}):
-            continue
-        if purposes.purposes_in({category_key: metrics}):
             continue
         for metric in metrics.values():
             if not any([len(reobj.findall(bug)) == 1 for bug in metric.bugs]):
