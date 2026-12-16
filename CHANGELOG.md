@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- BUGFIX (backported): Add type suffixes where needed in metric constructors ([#918](https://github.com/mozilla/glean_parser/pull/918))
+
 ## 22.1.2
 
 - BUGFIX: The `UNKNOWN_PING_REFERENCED` and `NAME_TOO_SIMILAR` lints no longer skip a metric when another category has a metric with the same name, and `glinter` and `translate` no longer fail with an `AttributeError` when `flows.yaml` files are passed together with pings.
