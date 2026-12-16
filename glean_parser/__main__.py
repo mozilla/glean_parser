@@ -20,6 +20,9 @@ import glean_parser
 
 from . import data_review as mod_data_review
 from . import lint
+from . import parser as mod_parser
+from . import purposes as mod_purposes
+from . import util
 from . import translate as mod_translate
 from . import validate_ping
 from . import translation_options
@@ -234,6 +237,7 @@ def dump(input, allow_reserved, allow_missing_files, require_tags):
         metric.identifier: metric.serialize()
         for category, probes in results.value.items()
         if not glean_parser.flows.flows_in({category: probes})
+        and not glean_parser.purposes.purposes_in({category: probes})
         for probe_name, metric in probes.items()
     }
 
@@ -274,6 +278,80 @@ def data_review_request(bug, metrics_files):
     sys.exit(mod_data_review.generate(bug, [Path(x) for x in metrics_files]))
 
 
+@click.command()
+@click.argument(
+    "input",
+    type=click.Path(exists=False, dir_okay=False, file_okay=True, readable=True),
+    nargs=-1,
+)
+@click.option(
+    "--output",
+    "-o",
+    type=click.Path(dir_okay=False, file_okay=True, writable=True),
+    help="Write the purpose membership to this file instead of stdout.",
+)
+@click.option(
+    "--check",
+    type=click.Path(dir_okay=False, file_okay=True, readable=True),
+    help=(
+        "Compare the purpose membership to this file instead of writing it. "
+        "Fails if they differ."
+    ),
+)
+@click.option(
+    "--allow-reserved",
+    is_flag=True,
+    help=(
+        "If provided, allow the use of reserved fields. "
+        "Should only be set when building the Glean library itself."
+    ),
+)
+@click.option(
+    "--allow-missing-files",
+    is_flag=True,
+    help=("Do not treat missing input files as an error."),
+)
+def purposes(input, output, check, allow_reserved, allow_missing_files):
+    """
+    List the pings of every collection purpose other than the default one.
+
+    INPUT is the purposes.yaml and all pings.yaml files of the product. The
+    result is meant to be committed, so that moving a ping out of the default
+    purpose shows up as a change to a tracked file.
+    """
+    results = mod_parser.parse_objects(
+        [Path(x) for x in input],
+        {
+            "allow_reserved": allow_reserved,
+            "allow_missing_files": allow_missing_files,
+        },
+    )
+    if util.report_validation_errors(results):
+        sys.exit(1)
+
+    membership = mod_purposes.format_membership(
+        mod_purposes.membership(results.value),
+        header=mod_purposes.MEMBERSHIP_HEADER,
+    )
+
+    if check is not None:
+        try:
+            committed = Path(check).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            committed = None
+        if committed != membership:
+            print(
+                f"❌ '{check}' does not match the purposes of the pings. "
+                "Regenerate it with `glean_parser purposes --output`.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+    elif output is not None:
+        Path(output).write_text(membership, encoding="utf-8")
+    else:
+        sys.stdout.write(membership)
+
+
 @click.group()
 @click.version_option(glean_parser.__version__, prog_name="glean_parser")
 def main(args=None):
@@ -285,6 +363,7 @@ main.add_command(translate)
 main.add_command(check)
 main.add_command(glinter)
 main.add_command(dump)
+main.add_command(purposes)
 main.add_command(data_review_request, "data-review")
 
 

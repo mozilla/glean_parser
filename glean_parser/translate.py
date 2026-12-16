@@ -20,6 +20,7 @@ from . import parser
 from . import go_server
 from . import javascript
 from . import javascript_server
+from . import purposes
 from . import python_server
 from . import kotlin
 from . import markdown
@@ -86,6 +87,8 @@ def transform_metrics(objects):
     numerators_by_denominator: Dict[str, Any] = {}
     for category_name, category_val in objects.items():
         if category_name == "tags":
+            continue
+        if purposes.purposes_in({category_name: category_val}):
             continue
         for metric in category_val.values():
             fqmn = metric.identifier
@@ -181,6 +184,11 @@ def translate_metrics(
     if found_flows:
         all_objects.value.pop("flows")
         options = dict(options, flows=found_flows)
+
+    # Purposes are resolved into their pings by the parser, so the outputters
+    # never see them either.
+    if purposes.purposes_in(all_objects.value):
+        all_objects.value.pop("purposes")
 
     # Apply additional general transformations to all metrics
     transform_metrics(all_objects.value)

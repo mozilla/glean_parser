@@ -67,6 +67,15 @@ class Ping:
         self.follows_collection_enabled = self.metadata.get(
             "follows_collection_enabled", True
         )
+        self.collection_purpose: Optional[str] = self.metadata.get("collection_purpose")
+        if (
+            self.collection_purpose is not None
+            and "follows_collection_enabled" in self.metadata
+        ):
+            raise ValueError(
+                "A ping can't set both `collection_purpose` and `follows_collection_enabled`. "
+                "The purpose decides whether the ping follows collection enabled."
+            )
         if enabled is None:
             enabled = True
         self.enabled = enabled
@@ -105,6 +114,15 @@ class Ping:
     def type(self) -> str:
         return "ping"
 
+    def set_follows_collection_enabled(self, follows_collection_enabled: bool) -> None:
+        """
+        Set whether this ping follows the built-in collection enabled flag,
+        as decided by its purpose.
+        """
+        self.follows_collection_enabled = follows_collection_enabled
+        if not follows_collection_enabled:
+            self.enabled = False
+
     @property
     def reason_codes(self) -> List[str]:
         return sorted(list(self.reasons.keys()))
@@ -128,6 +146,7 @@ class Ping:
             modified_dict, "follows_collection_enabled"
         )
         modified_dict = util.remove_output_params(modified_dict, "schedules_pings")
+        modified_dict = util.remove_output_params(modified_dict, "collection_purpose")
         return modified_dict
 
     @property
