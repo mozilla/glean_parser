@@ -1,0 +1,31 @@
+# Any copyright is dedicated to the Public Domain.
+# https://creativecommons.org/publicdomain/zero/1.0/
+
+---
+$schema: moz://mozilla.org/schemas/glean/purposes/1-0-0
+
+telemetry:
+  description: Technical and interaction data. The default purpose.
+  collection_toggles:
+    - datareporting.healthreport.uploadEnabled
+  endpoint: telemetry
+  default: true
+
+sponsored-content:
+  description: Engagement with sponsored content.
+  collection_toggles:
+    - browser.urlbar.suggest.quicksuggest.sponsored
+    - browser.newtabpage.activity-stream.showSponsored
+  endpoint: service-data
+
+onboarding-opt-out:
+  description: |
+    Reports that a user declined telemetry during onboarding. Sent once.
+  collection_toggles: []
+  endpoint: telemetry
+
+unused-purpose:
+  description: A purpose no ping names.
+  collection_toggles:
+    - some.preference
+  endpoint: service-data

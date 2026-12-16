@@ -1,0 +1,97 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+---
+$schema: http://json-schema.org/draft-07/schema#
+title: Collection purposes
+description: |
+  Schema for the purposes.yaml files for Mozilla's Glean telemetry SDK.
+
+  A collection purpose is a named group of pings sharing the same
+  user-facing controls and one upload destination. The top-level of the
+  `purposes.yaml` file has a key defining the name of each purpose. The
+  values declare the controls and the destination of that purpose.
+
+  Which pings belong to a purpose is not declared here. A ping names its
+  purpose in its own definition (`metadata.collection_purpose`), and a ping
+  naming none belongs to the default purpose.
+
+$id: moz://mozilla.org/schemas/glean/purposes/1-0-0
+
+definitions:
+  kebab_case:
+    type: string
+    pattern: "^[a-z][a-z0-9-]{0,29}$"
+
+type: object
+
+propertyNames:
+  anyOf:
+    - $ref: "#/definitions/kebab_case"
+    - enum: ['$schema']
+
+properties:
+  $schema:
+    type: string
+    format: url
+
+additionalProperties:
+  type: object
+  properties:
+    description:
+      title: Description
+      description: |
+        **Required.**
+
+        A textual description of what is collected for this purpose.
+      type: string
+
+    collection_toggles:
+      title: Collection toggles
+      description: |
+        **Required.**
+
+        The user-facing controls that govern collection for this purpose,
+        such as the names of preferences. They are documentation and are not
+        validated against the product.
+
+        Use an empty list for a purpose whose control is not a setting of
+        the product. It has to be stated explicitly, so that no purpose is
+        left without a control by omission.
+      type: array
+      items:
+        type: string
+        minLength: 1
+      uniqueItems: true
+
+    endpoint:
+      title: Endpoint
+      description: |
+        **Required.**
+
+        The name of the upload destination for the pings of this purpose.
+        The product maps endpoint names to servers when it configures Glean.
+
+        The endpoint is independent of the control: a purpose other than the
+        default one may name the same endpoint as the default purpose.
+      $ref: "#/definitions/kebab_case"
+
+    default:
+      title: Default
+      description: |
+        **Optional.**
+
+        When `true`, every ping that does not name a purpose belongs to this
+        one, and its pings follow the built-in collection enabled flag.
+        Exactly one purpose must be the default.
+
+        Defaults to `false`.
+      type: boolean
+
+  required:
+    - description
+    - collection_toggles
+    - endpoint
+
+  additionalProperties: false

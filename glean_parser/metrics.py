@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, Type, Union  # noqa
 
 from . import flows
 from . import pings
+from . import purposes
 from . import tags
 from . import util
 
@@ -637,4 +638,7 @@ class DualLabeledCounter(Metric):
         return d
 
 
-ObjectTree = Dict[str, Dict[str, Union[Metric, pings.Ping, tags.Tag, flows.Flow]]]
+ObjectTree = Dict[
+    str,
+    Dict[str, Union[Metric, pings.Ping, tags.Tag, flows.Flow, purposes.Purpose]],
+]

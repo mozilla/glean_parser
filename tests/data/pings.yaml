@@ -125,6 +125,8 @@ nofollows:
     - CHANGE-ME@test-only.com
   metadata:
     follows_collection_enabled: false
+  no_lint:
+    - FOLLOWS_COLLECTION_ENABLED_DEPRECATED
 
 uploader-capabilities:
   description:

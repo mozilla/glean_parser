@@ -16,6 +16,7 @@ using Glean is available in `the Glean book <https://mozilla.github.io/glean>`_.
    pings-yaml
    tags-yaml
    flows-yaml
+   purposes-yaml
    modules
    contributing
    authors
