@@ -98,7 +98,22 @@ additionalProperties:
             Whether this ping follows the built-in collection enabled flag.
 
             Setting this to `false` always sets `enabled=false` too.
+
+            Deprecated: name a `collection_purpose` instead. A ping can't set
+            both.
           type: boolean
+        collection_purpose:
+          title: Purpose
+          description: |
+            The collection purpose this ping belongs to, as defined in a
+            `purposes.yaml` file. A ping naming no purpose belongs to the
+            default purpose.
+
+            The pings of the default purpose follow the built-in collection
+            enabled flag. The pings of any other purpose do not, which always
+            sets `enabled=false` too.
+          type: string
+          pattern: "^[a-z][a-z0-9-]{0,29}$"
         ping_schedule:
           title: Ping Schedule
           description: |

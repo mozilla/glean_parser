@@ -17,6 +17,7 @@ from . import __version__
 from . import flows
 from . import metrics
 from . import pings
+from . import purposes
 from . import tags
 from . import util
 
@@ -199,7 +200,9 @@ class Category:
     """
 
     name: str
-    objs: Dict[str, Union[metrics.Metric, pings.Ping, tags.Tag, flows.Flow]]
+    objs: Dict[
+        str, Union[metrics.Metric, pings.Ping, tags.Tag, flows.Flow, purposes.Purpose]
+    ]
     contains_pings: bool
 
 

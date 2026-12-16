@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Support `purposes.yaml` files (`moz://mozilla.org/schemas/glean/purposes/1-0-0`), declaring collection purposes: named groups of pings sharing a set of user-facing controls (`collection_toggles`) and one upload destination (`endpoint`). A ping names its purpose with `metadata.collection_purpose`, and a ping naming none belongs to the default purpose. The pings of the default purpose follow collection enabled, the pings of any other purpose do not, so generated code is unchanged. The new `glean_parser purposes` command lists the pings of every purpose other than the default one, to be committed and checked for drift with `--check` ([bug 2073084](https://bugzilla.mozilla.org/show_bug.cgi?id=2073084))
+- `metadata.follows_collection_enabled` is deprecated in favor of `metadata.collection_purpose` (`FOLLOWS_COLLECTION_ENABLED_DEPRECATED` warning). A ping can't set both.
+
 ## 23.0.2
 
 - BUGFIX: Fix rust-sym code generation with new `identifier` parameter ([#914](https://github.com/mozilla/glean_parser/pull/914))
