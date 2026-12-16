@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- BUGFIX: Add type suffixes where needed in metric constructors ([#918](https://github.com/mozilla/glean_parser/pull/918))
+
 ## 23.0.2
 
 - BUGFIX: Fix rust-sym code generation with new `identifier` parameter ([#914](https://github.com/mozilla/glean_parser/pull/914))
