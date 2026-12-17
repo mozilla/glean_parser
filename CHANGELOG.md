@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 22.2.0
+
+This is a backported bugfix release.
+Technically a breaking change for Kotlin consumers, unless they also upgrade to Glean v72.
+
 - BUGFIX (backported): Add type suffixes where needed in metric constructors ([#918](https://github.com/mozilla/glean_parser/pull/918))
 
 ## 22.1.2
