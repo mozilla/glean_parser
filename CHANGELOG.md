@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 23.0.3
+
 - BUGFIX: Add type suffixes where needed in metric constructors ([#918](https://github.com/mozilla/glean_parser/pull/918))
 
 ## 23.0.2
